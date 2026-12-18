@@ -2,7 +2,7 @@
 
 MetalQC 是面向**多品种、小批量金属零件**的图像质检系统。操作人员上传螺母、螺丝或网格的照片后，系统判断是否存在缺陷、用热图标出可疑区域，并将结果归档或交给人工复核。每条记录保留原判、复核结论和模型版本，便于追溯与校准。
 
-[结题报告（PDF）](docs/final/MetalQC-report.pdf) · [答辩 A 版 PPT](docs/final/MetalQC-defense.pptx) · [实验依据与复现](docs/README.md) · [在线演示（按需开启）](https://metalqc.online/)
+[结题报告（PDF）](docs/final/MetalQC-report.pdf) · [答辩结项PPT](docs/final/MetalQC-defense.pptx) · [实验依据与复现](docs/README.md) · [在线演示（按需开启）](https://metalqc.online/)
 
 ![MetalQC 首页，展示金属网格与检测工作台入口](docs/assets/metalqc-home.webp)
 

@@ -1,0 +1,66 @@
+{
+  "scope": "MVTec AD official test directories. Historical HTTPS replay of development and held-out images. Operational acceptance only.",
+  "generated_at": "2026-11-04T11:05:52.755249+08:00",
+  "total": 353,
+  "unique_images": 353,
+  "records_verified": 353,
+  "vlm_calls": 63,
+  "products": {
+    "metal_nut": {
+      "count": 115,
+      "normal": 22,
+      "defect": 93,
+      "requests_ok": 115,
+      "routes": {
+        "high_risk": 82,
+        "low_risk": 22,
+        "vlm_review": 11
+      },
+      "disposition": {
+        "auto_isolated": 71,
+        "needs_review": 17,
+        "sampled_review": 12,
+        "auto_normal": 15
+      },
+      "vlm_calls": 11,
+      "median_service_seconds": 1.14
+    },
+    "screw": {
+      "count": 160,
+      "normal": 41,
+      "defect": 119,
+      "requests_ok": 160,
+      "routes": {
+        "low_risk": 42,
+        "vlm_review": 41,
+        "high_risk": 77
+      },
+      "disposition": {
+        "auto_normal": 27,
+        "needs_review": 59,
+        "sampled_review": 13,
+        "auto_isolated": 61
+      },
+      "vlm_calls": 41,
+      "median_service_seconds": 1.52
+    },
+    "grid": {
+      "count": 78,
+      "normal": 21,
+      "defect": 57,
+      "requests_ok": 78,
+      "routes": {
+        "high_risk": 46,
+        "vlm_review": 11,
+        "low_risk": 21
+      },
+      "disposition": {
+        "auto_isolated": 40,
+        "needs_review": 33,
+        "sampled_review": 5
+      },
+      "vlm_calls": 11,
+      "median_service_seconds": 1.53
+    }
+  }
+}

@@ -35,7 +35,7 @@
 
 以下展示12对距离最大的对应，左侧为新导出图、右侧为已有原图；不是挑选距离最小的案例：
 
-![新导出图与已有MVTec原图对照](../results/data_intake/gunadarma_screw_v2/correspondence_contact.png)
+新导出图与已有 MVTec 原图的对照图保存在本地 `results/data_intake/gunadarma_screw_v2/correspondence_contact.png`。
 
 这是图像对应证据，不是实物身份识别，也不证明不同图片属于不同实物。没有增加独立厂家、型号或拍摄域。
 

@@ -3,7 +3,7 @@
 RAG 标准检索 + 引用ID校验
 =========================
 检索项目编写的教学知识卡，保留明确来源类型，
-封装为 KnowledgeBase 类，供 Streamlit 后端调用。
+封装为 KnowledgeBase 类，供检测服务与 AI 助手调用。
 """
 import csv
 import os

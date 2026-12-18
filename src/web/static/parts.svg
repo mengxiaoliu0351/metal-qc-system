@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 270" fill="none" stroke-linejoin="round">
+<style>g.part{display:none}g:target{display:inline}</style>
+<defs>
+  <linearGradient id="cap" x2=".85" y2="1"><stop stop-color="#839aff" stop-opacity=".6"/><stop offset=".46" stop-color="#5d61be" stop-opacity=".32"/><stop offset="1" stop-color="#9397ff" stop-opacity=".7"/></linearGradient>
+  <linearGradient id="edge"><stop stop-color="#6575e5" stop-opacity=".65"/><stop offset=".5" stop-color="#4f55ad" stop-opacity=".28"/><stop offset=".51" stop-color="#232954"/><stop offset="1" stop-color="#7274df" stop-opacity=".64"/></linearGradient>
+  <linearGradient id="beam"><stop stop-color="#6faaff" stop-opacity="0"/><stop offset=".5" stop-color="#92f5ff"/><stop offset="1" stop-color="#6faaff" stop-opacity="0"/></linearGradient>
+  <path id="thread" d="M171 92q47 35 98 1"/>
+  <path id="tooth" d="M-12 0l-6 3 7 3h22l7-3-6-3z" fill="url(#edge)"/>
+  <pattern id="mesh" patternUnits="userSpaceOnUse" width="21" height="21"><path d="M0 0h21v21H0Z" stroke="#adccff" stroke-width="2.8"/></pattern>
+</defs>
+<g stroke="#868eff" stroke-opacity=".45">
+ <ellipse cx="220" cy="186" rx="160" ry="65" stroke-dasharray="2 6"/>
+ <ellipse cx="220" cy="186" rx="138" ry="53"/>
+ <path d="M51 99V50h49m240 0h49v49M51 170v49h49m240 0h49v-49" stroke-opacity=".8"/>
+ <path d="M220 6v258M30 198l380-130M30 68l380 130" stroke-dasharray="5 6"/>
+ <path d="M146 77h-33l-24 22H47m243 82h30l35-30h45" stroke="#9bb9ff"/>
+</g>
+<g fill="#9cdbff"><circle cx="89" cy="99" r="3"/><circle cx="355" cy="151" r="3"/></g>
+<g class="part" id="metal_nut" stroke="#b8c3ff" stroke-width="1.4">
+ <path d="M115 85v76l69 53 106-15 35-67V56z" fill="url(#edge)"/>
+ <path d="M115 151l69 53 106-15 35-67M184 138v76m106-91v76" stroke-opacity=".76"/>
+ <path d="M115 85l35-67 106-15 69 53-35 67-106 15z" transform="matrix(1 0 0 .89 0 23)" fill="url(#cap)"/>
+ <path d="M126 97l30-51 98-14 60 44-31 50-96 13z" stroke-opacity=".6"/>
+ <ellipse cx="220" cy="85" rx="61" ry="36"/><ellipse cx="220" cy="85" rx="51" ry="29" fill="#1b2149"/>
+ <path d="M170 89q53-25 100 0m-97 8q47-25 94 0m-86 7q38-20 78 0m-67 5q28-12 56 0" stroke="#8599f7"/>
+ <use href="#thread" opacity=".45"/>
+</g>
+<g class="part" id="screw" stroke="#c5cdff" stroke-width="1.25" transform="translate(251 85) rotate(33) scale(1.45)">
+ <path fill="url(#edge)" d="M-12 0h24v101L0 112l-12-11Z"/>
+ <use href="#tooth" y="14"/><use href="#tooth" y="20"/><use href="#tooth" y="26"/><use href="#tooth" y="32"/><use href="#tooth" y="38"/><use href="#tooth" y="44"/><use href="#tooth" y="50"/><use href="#tooth" y="56"/><use href="#tooth" y="62"/><use href="#tooth" y="68"/><use href="#tooth" y="74"/><use href="#tooth" y="80"/><use href="#tooth" y="86"/><use href="#tooth" y="92"/><use href="#tooth" y="98"/>
+ <path d="M-42-13h84Q42 4 12 15h-24Q-42 4-42-13Z" fill="url(#edge)"/>
+ <ellipse cy="-13" rx="42" ry="20" fill="url(#cap)"/>
+ <path d="M-22-16h15v-7H6v7h16v6H6v7H-7v-7h-15Z" fill="#19224c"/>
+</g>
+<g class="part" id="grid" stroke="#a6b9ff" transform="matrix(.98 .35 -.78 .65 208 24)">
+ <rect y="11" width="147" height="210" fill="url(#edge)"/><rect width="147" height="210" fill="url(#mesh)" stroke-width="3"/>
+</g>
+<g class="part" id="other" stroke="#c5cdff" stroke-width="1.5"><path d="M130 70l90-45 90 45v105l-90 45-90-45Z" fill="url(#edge)"/><path d="M130 70l90 45 90-45M220 115v105"/></g>
+<path d="M45 136 220 93l175 43-175 45Z" stroke="url(#beam)" fill="url(#beam)" fill-opacity=".12"/>
+<path d="M32 136h376" stroke="url(#beam)" stroke-width="2"/>
+</svg>

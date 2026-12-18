@@ -1,0 +1,144 @@
+#workspace .assistant-probe {
+  display:block;
+  object-fit:contain;
+  flex:none;
+}
+
+#workspace .workspace-assistant .assistant-probe { width:25px; height:25px }
+
+#workspace #page-assistant .assistant-identity {
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+
+#workspace #page-assistant .assistant-avatar {
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border:1px solid #e5def7;
+  border-radius:13px;
+  background:radial-gradient(circle at 55% 60%,#dcd0fc,#f6f3fd 76%);
+}
+
+#workspace #page-assistant .assistant-welcome {
+  max-width:850px;
+  display:grid;
+  grid-template-columns:minmax(144px,32%) minmax(0,1fr);
+  grid-template-areas:"portrait copy" "portrait prompts";
+  align-items:center;
+  column-gap:clamp(16px,3vw,38px);
+  row-gap:15px;
+  margin:clamp(8px,2.4vh,27px) auto;
+  padding:clamp(16px,3.2vw,38px);
+  text-align:left;
+  border:1px solid #e7def8;
+  border-radius:20px;
+  background:linear-gradient(112deg,#eee6fa 0%,#faf7fe 46%,#fff 83%);
+}
+
+#workspace #page-assistant .assistant-portrait {
+  grid-area:portrait;
+  position:relative;
+  display:grid;
+  place-items:center;
+  align-self:stretch;
+  isolation:isolate;
+}
+
+#workspace #page-assistant .assistant-portrait::before {
+  content:"";
+  position:absolute;
+  width:92%;
+  max-width:202px;
+  aspect-ratio:1;
+  border-radius:50%;
+  border:1px solid #a58ad64b;
+  background:radial-gradient(circle at 56% 43%,#f5f0ff 5%,#d9c3fb94 56%,#d8c3f64f 70%);
+  box-shadow:0 0 0 10px #ba9ce625,inset 0 1px #fff9;
+  z-index:-1;
+}
+
+#workspace #page-assistant .assistant-portrait img {
+  width:min(112%,232px);
+  height:auto;
+  filter:drop-shadow(0 16px 13px #3613644d);
+}
+
+#workspace #page-assistant .assistant-welcome-copy { grid-area:copy }
+#workspace #page-assistant .assistant-welcome h2 { font-size:clamp(21px,2.45vw,33px); line-height:1.25 }
+#workspace #page-assistant .assistant-welcome p { margin-top:9px }
+
+#workspace #page-assistant .prompt-suggestions {
+  grid-area:prompts;
+  max-width:none;
+  width:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  gap:8px;
+}
+
+#workspace #page-assistant .prompt-suggestions button {
+  display:grid;
+  grid-template-columns:18px 1fr 15px;
+  align-items:center;
+  gap:11px;
+  min-height:41px;
+  padding:8px 13px;
+  border-color:#e9e2f4;
+  background:#ffffffbb;
+  font-size:14px;
+  text-align:left;
+}
+
+#workspace #page-assistant .prompt-suggestions button:hover { background:#f2eafa; border-color:#ceb8f2 }
+#workspace #page-assistant .prompt-suggestions .icon { color:#7050b7; max-width:100% }
+
+#workspace #page-assistant .chat-message.assistant .message-label {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:13px;
+  color:var(--ink);
+}
+
+#workspace #page-assistant .assistant-analyzing {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--muted);
+}
+
+#workspace #page-assistant .chat-message:has(.assistant-analyzing) .assistant-probe {
+  animation:assistant-probe-glow 1.45s ease-in-out infinite alternate;
+}
+
+@keyframes assistant-probe-glow {
+  from { filter:drop-shadow(0 0 1px #8453bb50) }
+  to { filter:drop-shadow(0 0 6px #9451daab) }
+}
+
+@media(max-width:650px) {
+  #workspace #page-assistant .chat-panel {
+    height:clamp(480px,calc(100dvh - 320px),620px);
+    min-height:480px;
+  }
+
+  #workspace #page-assistant .assistant-welcome {
+    grid-template-columns:64px minmax(0,1fr);
+    grid-template-areas:"portrait copy" "prompts prompts";
+    gap:14px 12px;
+    padding:14px;
+    border-radius:15px;
+  }
+  #workspace #page-assistant .assistant-welcome h2 { font-size:19px }
+  #workspace #page-assistant .assistant-welcome p { margin-top:6px; font-size:13px }
+  #workspace #page-assistant .assistant-portrait::before { box-shadow:0 0 0 4px #ba9ce625 }
+  #workspace #page-assistant .assistant-portrait img { width:74px; filter:drop-shadow(0 5px 5px #36136448) }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #workspace #page-assistant .chat-message:has(.assistant-analyzing) .assistant-probe { animation:none }
+}

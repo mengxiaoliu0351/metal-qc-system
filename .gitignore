@@ -99,6 +99,10 @@ id_ed25519*
 id_rsa*
 *.log
 /docs/云服务器按需开停机_*.md
+!/docs/评估387图/per_image.csv
+!/docs/评估387图/补充逐图结果.csv
+!/docs/final/MetalQC-report.pdf
+!/docs/final/MetalQC-defense.pptx
 
 # Small, attributed web demonstration assets (not the full datasets)
 !src/web/static/landing/nut-original.png

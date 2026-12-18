@@ -1,0 +1,54 @@
+{
+  "metal_nut": {
+    "n": 28,
+    "completed": 28,
+    "valid": 28,
+    "correct": 27,
+    "defect": 23,
+    "detected_defect": 22,
+    "automatic": 19,
+    "to_review": 9,
+    "median_seconds": 2.93985,
+    "vlm_called": 4,
+    "vlm_failures": 0
+  },
+  "screw": {
+    "n": 92,
+    "completed": 92,
+    "valid": 76,
+    "correct": 67,
+    "defect": 54,
+    "detected_defect": 40,
+    "automatic": 21,
+    "to_review": 71,
+    "median_seconds": 1.65545,
+    "vlm_called": 10,
+    "vlm_failures": 0
+  },
+  "grid": {
+    "n": 20,
+    "completed": 20,
+    "valid": 20,
+    "correct": 20,
+    "defect": 15,
+    "detected_defect": 15,
+    "automatic": 9,
+    "to_review": 11,
+    "median_seconds": 2.0,
+    "vlm_called": 3,
+    "vlm_failures": 0
+  },
+  "all": {
+    "n": 140,
+    "completed": 140,
+    "valid": 124,
+    "correct": 114,
+    "defect": 92,
+    "detected_defect": 77,
+    "automatic": 49,
+    "to_review": 91,
+    "median_seconds": 1.8074,
+    "vlm_called": 17,
+    "vlm_failures": 0
+  }
+}

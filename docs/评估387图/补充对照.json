@@ -1,0 +1,151 @@
+{
+  "metal_nut": {
+    "memory": {
+      "n": 129,
+      "tn": 90,
+      "fp": 9,
+      "fn": 3,
+      "tp": 27,
+      "accuracy": 0.9069767441860465,
+      "fpr": 0.09090909090909091,
+      "recall": 0.9,
+      "roc_auc": 0.9764309764309764,
+      "average_precision": 0.9587037037037036
+    },
+    "global": {
+      "n": 129,
+      "tn": 99,
+      "fp": 0,
+      "fn": 5,
+      "tp": 25,
+      "accuracy": 0.9612403100775194,
+      "fpr": 0.0,
+      "recall": 0.8333333333333334,
+      "roc_auc": 0.9956228956228956,
+      "average_precision": 0.9885416666666665
+    },
+    "corrected": 10,
+    "regressed": 3,
+    "mcnemar_exact_descriptive": 0.09228515625
+  },
+  "screw": {
+    "memory": {
+      "n": 129,
+      "tn": 69,
+      "fp": 30,
+      "fn": 7,
+      "tp": 23,
+      "accuracy": 0.7131782945736435,
+      "fpr": 0.30303030303030304,
+      "recall": 0.7666666666666667,
+      "roc_auc": 0.8212121212121213,
+      "average_precision": 0.6324593218851995
+    },
+    "global": {
+      "n": 129,
+      "tn": 79,
+      "fp": 20,
+      "fn": 4,
+      "tp": 26,
+      "accuracy": 0.813953488372093,
+      "fpr": 0.20202020202020202,
+      "recall": 0.8666666666666667,
+      "roc_auc": 0.9175084175084175,
+      "average_precision": 0.7691205553264172
+    },
+    "corrected": 32,
+    "regressed": 19,
+    "mcnemar_exact_descriptive": 0.09191454981585423
+  },
+  "grid": {
+    "memory": {
+      "n": 129,
+      "tn": 98,
+      "fp": 1,
+      "fn": 3,
+      "tp": 27,
+      "accuracy": 0.9689922480620154,
+      "fpr": 0.010101010101010102,
+      "recall": 0.9,
+      "roc_auc": 0.9976430976430977,
+      "average_precision": 0.9922841164795188
+    },
+    "global": {
+      "n": 129,
+      "tn": 97,
+      "fp": 2,
+      "fn": 3,
+      "tp": 27,
+      "accuracy": 0.9612403100775194,
+      "fpr": 0.020202020202020204,
+      "recall": 0.9,
+      "roc_auc": 0.9865319865319865,
+      "average_precision": 0.9675385704583606
+    },
+    "corrected": 3,
+    "regressed": 4,
+    "mcnemar_exact_descriptive": 1.0
+  },
+  "all": {
+    "memory": {
+      "n": 387,
+      "tn": 257,
+      "fp": 40,
+      "fn": 13,
+      "tp": 77,
+      "accuracy": 0.8630490956072352,
+      "fpr": 0.13468013468013468,
+      "recall": 0.8555555555555555
+    },
+    "global": {
+      "n": 387,
+      "tn": 275,
+      "fp": 22,
+      "fn": 12,
+      "tp": 78,
+      "accuracy": 0.9121447028423773,
+      "fpr": 0.07407407407407407,
+      "recall": 0.8666666666666667
+    },
+    "corrected": 45,
+    "regressed": 26,
+    "mcnemar_exact_descriptive": 0.03192716208321237
+  },
+  "external_nut": {
+    "memory": {
+      "n": 100,
+      "tn": 0,
+      "fp": 50,
+      "fn": 0,
+      "tp": 50,
+      "accuracy": 0.5,
+      "fpr": 1.0,
+      "recall": 1.0,
+      "roc_auc": 0.8403999999999999,
+      "average_precision": 0.8411469717998064
+    },
+    "global": {
+      "n": 100,
+      "tn": 0,
+      "fp": 50,
+      "fn": 0,
+      "tp": 50,
+      "accuracy": 0.5,
+      "fpr": 1.0,
+      "recall": 1.0,
+      "roc_auc": 0.668,
+      "average_precision": 0.6830988953549084
+    },
+    "corrected": 0,
+    "regressed": 0,
+    "mcnemar_exact_descriptive": 1.0
+  },
+  "source": {
+    "frozen_manifest_sha256": "08f584e5f4ac2af419833a780508fd5d73762395efa47cee957be6ee91292f26",
+    "public_nut_manifest_sha256": "0d25f0a45ac80e7457563d562665dc411a6945e46843eb372431b4173fad5453",
+    "heldout_original_decisions_verified": 387,
+    "thresholds": "original development calibration only",
+    "roc_auc_ap_scope": "per product only; pooled ranks combine different calibrations",
+    "note": "Retrospective paired analysis of locked models on already reported holdout identities, no fitting or threshold changes. The external sample comes from a previously used project evaluation source."
+  }
+}

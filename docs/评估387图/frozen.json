@@ -1,0 +1,15 @@
+{
+  "protocol_sha256": "7328a3d56fabc4609b78dae71a8b6328ff68855b256ca2f63a304861f88baf44",
+  "artifact_hashes": {
+    "results/experiments/mvtec_industrial_20261217/metal_nut/bank.npy": "24a08fbd44aa890547822d8c415bdcf6ecbc9d623fd08e75147807683179dc2a",
+    "results/experiments/mvtec_industrial_20261217/metal_nut/model.npz": "f86e9fb5b2d4445790fd434f2a6604e89663a0a2e57fd211dd69892ebe6a2664",
+    "results/experiments/mvtec_industrial_20261217/metal_nut/model.json": "ca9500193e02234380a0c9aaa7fe1b96c3110fbc1171b3575846a7c8ea702a09",
+    "results/experiments/mvtec_industrial_20261217/screw/bank.npy": "81002d2092bac0452e75bedbe090b76d78c23c39208e5c2b1838780a4619edee",
+    "results/experiments/mvtec_industrial_20261217/screw/model.npz": "f6dcf953fbdecd13a801fd52ff72e911982e35b2bf4f61f62015135f8181761b",
+    "results/experiments/mvtec_industrial_20261217/screw/model.json": "6f91191d5db3f1ffac0b33091e1df5026c6589b32afc5c7aea08d712a637aad5",
+    "results/experiments/mvtec_industrial_20261217/grid/bank.npy": "b41ab062ce4da7d45657366af09cac6d1f1348a061efa302fd7fe87e7882aea1",
+    "results/experiments/mvtec_industrial_20261217/grid/model.npz": "d171efcf38d33d15864aaac0eb5a942f06cca068942ac880dddbc0528f7f6d3f",
+    "results/experiments/mvtec_industrial_20261217/grid/model.json": "017cee275c750c18735a95d7932fed9672ff5426285c8ffc21f196279f268a76"
+  },
+  "time_utc": "2026-12-17T06:34:52.634124+00:00"
+}

@@ -10,3 +10,5 @@
 - 许可全文：https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
 
 这些图片不构成新增独立评估集；完整数据集、训练数组及模型权重不在仓库中分发。图片的非商业及相同方式共享要求继续适用，不因与项目代码放在同一仓库而改变。
+
+`src/web/static/landing/*.webp` 是产品与扫描环境的展示渲染图。`src/web/static/assistant-probe.webp` 是助手形象。`docs/assets/metalqc-home.webp` 为本项目首页截图。以上视觉素材用于界面说明，实验数据的出处见 [评估说明](docs/评估387图/README.md)。

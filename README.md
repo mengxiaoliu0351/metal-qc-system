@@ -1,10 +1,14 @@
 # MetalQC · 金属表面缺陷智能质检
 
+[![MetalQC checks](https://github.com/mengxiaoliu0351/metal-qc-system/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/mengxiaoliu0351/metal-qc-system/actions/workflows/checks.yml)
+
 MetalQC 是面向**多品种、小批量金属零件**的图像质检系统。操作人员上传螺母、螺丝或网格的照片后，系统判断是否存在缺陷、用热图标出可疑区域，并将结果归档或交给人工复核。每条记录保留原判、复核结论和模型版本，便于追溯与校准。
 
 [结题报告（PDF）](docs/final/MetalQC-report.pdf) · [答辩结项PPT](docs/final/MetalQC-defense.pptx) · [实验依据与复现](docs/README.md) · [在线演示（按需开启）](https://metalqc.online/)
 
-![MetalQC 首页，展示金属网格与检测工作台入口](docs/assets/metalqc-home.webp)
+![MetalQC 工作台演示，展示加载试件、热图对比、自动归档、人工复核和检验档案](docs/assets/metalqc-demo.gif)
+
+*24 秒本地实测录屏。浅划痕样本进入灰区，录制时云端分析未启用，系统将其转入人工复核。*
 
 山东大学人工智能学院《人工智能应用实践》课程项目。团队成员为刘孟霄、李丰润、侯亚琳。
 
@@ -101,15 +105,27 @@ python -m pip install -r requirements.txt
 python -m uvicorn web.server:app --app-dir src --host 127.0.0.1 --port 8000
 ```
 
-打开 [本地工作台](http://127.0.0.1:8000)。完整检测需要自备 CLIP ViT-B/16 权重并放入 `weights/CLIP-ViT-B-16-open_clip_model.safetensors`，再为选定产品建库、训练或校准。仓库中的 [产品配置](results/perception/banks/products.json) 是元数据示例。需要使用云端视觉分析或 AI 助手时，在启动前设置 `DASHSCOPE_API_KEY` 环境变量。
+打开 [本地工作台](http://127.0.0.1:8000)。首页和工作台可直接预览。工件选项会提示缺少的权重、参考库或判别模型。
+
+### 首次检测
+
+1. 从 [已有资源包 v1.0.0](https://github.com/mengxiaoliu0351/metal-qc-system/releases/tag/v1.0.0) 提取 `weights/CLIP-ViT-B-16-open_clip_model.safetensors`，放到项目根目录的 `weights/` 中。资源包约 1.33 GB。已有该权重可以直接使用，原评估的校验值见 [划分清单](docs/评估387图/protocol.json)。
+2. 在工作台打开 **质量管理与研发 → 研发设置 → 样本与建库**，登记一个工件。为同一型号、视角导入至少 10 张已确认正常的建库图，另取至少 10 张未参与建库的正常图作为校准图。同一实物的不同照片应放在同一分区。
+3. 选择 **正常样本记忆库 → 开始建库与验证**。完成后点击 **接入检测工作台**。在 **工件检验 → 更多类型** 中选择该工件，上传一张未参与建库或校准的图，点击 **开始检测**查看分数、热图和处理结果。
+4. 需要灰区云端分析或 AI 助手时，在启动前设置环境变量 `DASHSCOPE_API_KEY`。新建工件的自动归档和隔离取决于独立验证，未取得资格时按流程进入复核。
+
+仓库中的 [产品配置](results/perception/banks/products.json) 列出既有工件及其阈值，恢复这些工件还需配套的参考库与模型。螺丝族还需要通过验收的视图分流配置。
+
+### 自动化检查与实验复算
 
 ```powershell
-python -m pip install -r requirements-dev.txt -r requirements-body-research.txt
+python -m pip install -r requirements-dev.txt
+python scripts/verify_metrics.py
 python -m unittest discover -s tests -p "test_*.py"
 npm ci
 npm test
 ```
 
-前端检查使用 Node.js 20+。`npm test` 可在新克隆的仓库运行核心界面检查。已有本地螺丝族、外观和螺杆实验产物时，可用 `npm run test:ui:research` 检查研究页面的真实报告渲染。服务已启动时，可用 `npm run test:ui:live` 验证只读接口。 [实验依据与复现](docs/README.md)
+复算命令只读取仓库中的公开记录，无需安装依赖、下载数据集或运行模型。Linux 上运行后端 PDF 测试时需安装文泉驿正黑字体（Ubuntu 包名为 `fonts-wqy-zenhei`），或通过 `PDF_CJK_FONT` 指定中文字体文件。前端检查使用 Node.js 20+。`npm test` 可在新克隆的仓库运行核心界面检查。已有本地螺丝族、外观和螺杆实验产物时，可用 `npm run test:ui:research` 检查研究页面的真实报告渲染。服务已启动时，可用 `npm run test:ui:live` 验证只读接口。 [实验依据与复现](docs/README.md)
 
 本地数据、模型权重和运行历史分别保存在 `data/`、`weights/` 和 `results/`。部署使用 FastAPI、Docker Compose 和 Caddy。 [云端部署](deploy/README.md) · [按需运行](deploy/按需运行.md) · [演示素材来源与许可](THIRD_PARTY_ASSETS.md)

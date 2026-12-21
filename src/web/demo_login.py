@@ -46,7 +46,10 @@ class DemoLoginMiddleware(BaseHTTPMiddleware):
         self.failures = {key: value for key, value in self.failures.items() if now - value[0] < 300}
         secure = request.url.scheme == "https"
         cookie = request.cookies.get(COOKIE, "")
-        authenticated = not self.password_required or cookie in self.sessions
+        if not self.password_required:
+            # Anonymous visits stay behind the public allowlist, never grant admin.
+            return await call_next(request)
+        authenticated = cookie in self.sessions
         if request.method not in ("GET", "HEAD", "OPTIONS"):
             origin = request.headers.get("origin")
             if origin and origin != str(request.base_url).rstrip("/"):
@@ -57,8 +60,6 @@ class DemoLoginMiddleware(BaseHTTPMiddleware):
             response.delete_cookie(COOKIE)
             return response
         if path == "/login":
-            if not self.password_required:
-                return RedirectResponse("/", status_code=303)
             if self.require_https and not secure:
                 return HTMLResponse(login_page("请通过HTTPS地址登录"), status_code=403)
             if request.method == "GET":

@@ -1,5 +1,6 @@
 """Run inside the app container through stdin after the proxy is healthy."""
 import json
+import os
 import time
 import sys
 from pathlib import Path
@@ -7,7 +8,7 @@ from pathlib import Path
 import requests
 sys.path.insert(0, '/app/src')
 
-public = 'http://proxy:8080'
+public = 'https://' + os.getenv('METALQC_DOMAIN', 'metalqc.online')
 private = 'http://proxy:8081'
 client = requests.Session()
 receipt = {'checks': {}, 'detections': []}
@@ -19,7 +20,7 @@ def check(name, value):
     print(name, 'PASS' if value else 'FAIL', flush=True)
 
 check('health', client.get(public + '/healthz', timeout=10).json().get('ok'))
-check('products', len(client.get(public + '/api/products', timeout=10).json()['products']) == 3)
+check('products', any(t['key'] == 'metal_nut' and t['ready'] for t in client.get(public + '/api/products', timeout=10).json()['inspection_targets']))
 check('public_history_denied', client.get(public + '/api/history', timeout=10).status_code == 403)
 check('public_header_spoof_denied', client.get(public + '/api/history', headers={'X-Inspection-Admin': 'fake'}, timeout=10).status_code == 403)
 
@@ -54,7 +55,7 @@ check('real_chat', bool(answer) and not any(word in answer for word in ('暂时�
 receipt['chat'] = {'seconds': round(time.monotonic() - start, 2), 'characters': len(answer)}
 queue = requests.get(private + '/api/review/queue?limit=5', timeout=15)
 check('private_review', queue.status_code == 200)
-check('private_training_disabled', requests.post(private + '/api/iterations', json={'product': 'metal_nut'}, timeout=15).status_code == 403)
+check('public_iterations_denied', client.get(public + '/api/iterations', timeout=15).status_code == 403)
 from interface import report
 receipt['pdf_font'] = report._FONT_NAME
 check('chinese_pdf_font', report._FONT_NAME == 'CN')

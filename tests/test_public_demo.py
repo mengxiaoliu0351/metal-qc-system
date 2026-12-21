@@ -25,6 +25,7 @@ class PublicBoundaryTests(unittest.TestCase):
         async def root():
             return {"public": PUBLIC_REQUEST.get()}
 
+        @self.app.post("/api/product-families/screw/inspection/detect")
         @self.app.post("/api/detect")
         async def detect():
             self.number += 1
@@ -60,6 +61,18 @@ class PublicBoundaryTests(unittest.TestCase):
         response = self.client.get("/api/history", headers={"x-inspection-admin": self.admin})
         self.assertEqual(response.json(), {"records": ["private"]})
 
+    def test_family_report_has_the_same_session_boundary(self):
+        path = "/api/product-families/screw/inspection"
+        result = self.client.post(path + "/detect").json()
+        self.assertTrue(result["public_in_worker"])
+        report = "/api/report/" + result["session_id"]
+        self.assertEqual(self.client.get(report).status_code, 200)
+        self.client.cookies.clear()
+        self.assertEqual(self.client.get(report).status_code, 403)
+        self.assertEqual(self.client.get(path + "/metrics").status_code, 403)
+        for endpoint in ("/api/iterations", "/api/iterations/id/activate", "/api/iterations/id/rollback"):
+            self.assertEqual(self.client.post(endpoint).status_code, 403)
+
     def test_report_ownership_and_expired_session(self):
         result = self.client.post("/api/detect").json()
         url = "/api/report/" + result["session_id"]
@@ -93,7 +106,14 @@ class PublicBoundaryTests(unittest.TestCase):
             self.assertEqual(restarted.post("/api/detect").status_code, 429)
 
     def test_training_is_disabled_on_small_cloud_instance(self):
-        self.assertEqual(self.client.post("/api/iterations", headers={"x-inspection-admin": self.admin}).status_code, 403)
+        from unittest.mock import patch
+        headers = {"x-inspection-admin": self.admin}
+        with patch.dict("os.environ", {"CLOUD_ALLOW_TRAINING": "0"}):
+            self.assertEqual(self.client.post("/api/iterations", headers=headers).status_code, 403)
+        with patch.dict("os.environ", {"CLOUD_ALLOW_TRAINING": "1"}):
+            self.assertEqual(self.client.post("/api/iterations", headers=headers).status_code, 200)
+            cross_origin = {**headers, "origin": "https://elsewhere.example"}
+            self.assertEqual(self.client.post("/api/iterations", headers=cross_origin).status_code, 403)
 
 
 if __name__ == "__main__":

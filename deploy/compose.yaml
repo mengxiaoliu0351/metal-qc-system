@@ -7,10 +7,8 @@ services:
     env_file: ../runtime.env
     environment:
       PUBLIC_DEMO: "1"
-      CLOUD_ALLOW_TRAINING: "1"
-      DEMO_LOGIN: "1"
-      DEMO_PASSWORD_REQUIRED: "0"
-      PUBLIC_DAILY_LIMIT: "60"
+      # Management is restricted to the loopback-only SSH tunnel.
+      DEMO_LOGIN: "0"
     volumes:
       - ../weights:/app/weights:ro
       - ../results:/app/results

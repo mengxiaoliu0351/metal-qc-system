@@ -36,12 +36,12 @@ if os.environ.get("PUBLIC_DEMO", "0") == "1":
                        results_dir=RESULTS_DIR, daily_limit=int(os.environ.get("PUBLIC_DAILY_LIMIT", "60")))
 else:
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-if os.environ.get("DEMO_LOGIN", "0") == "1":
+if os.environ.get("DEMO_LOGIN", "0") == "1" and os.environ.get("DEMO_PASSWORD_REQUIRED", "1") != "0":
     from web.demo_login import DemoLoginMiddleware
     app.add_middleware(DemoLoginMiddleware, admin_token=os.environ.get("INSPECTION_ADMIN_TOKEN", ""),
                        username=os.environ.get("DEMO_USERNAME", "demo"), salt=os.environ.get("DEMO_PASSWORD_SALT", ""),
                        digest=os.environ.get("DEMO_PASSWORD_HASH", ""), require_https=True,
-                       password_required=os.environ.get("DEMO_PASSWORD_REQUIRED", "1") != "0")
+                       password_required=True)
 _inference_lock = threading.RLock()
 
 
@@ -115,7 +115,7 @@ def get_product_catalog():
                 for start in range(0, len(indices), 2):
                     current = indices[start:start + 2]
                     with _inference_lock:
-                        detector, _ = get_engine(load_products()[0]["key"])
+                        detector = get_encoder()
                         images = []
                         for i in current:
                             with Image.open(os.path.join(ROOT, samples[i]["path"])) as image:
@@ -236,6 +236,15 @@ def load_products():
     return _products
 
 
+def get_encoder():
+    """First-time enrollment needs the feature extractor, not an existing bank."""
+    global _engine
+    if _engine is None:
+        from perception.winclip_patch import WinCLIPPatch
+        _engine = WinCLIPPatch("ViT-B-16")
+    return _engine
+
+
 def get_engine(product_key: str = "metal_nut"):
     """加载检测引擎，并切换到指定产品的记忆库与阈值。
     返回 (engine, product_config)。"""
@@ -244,9 +253,7 @@ def get_engine(product_key: str = "metal_nut"):
     pcfg = next((p for p in products if p["key"] == product_key), None)
     if pcfg is None:
         raise ValueError("未知产品，请选择与图片一致的已建库产品")
-    if _engine is None:
-        from perception.winclip_patch import WinCLIPPatch
-        _engine = WinCLIPPatch("ViT-B-16")
+    get_encoder()
 
     if _current_product != product_key:
         bank_path = os.path.join(BANKS_DIR, pcfg["bank"])
@@ -305,14 +312,17 @@ async def list_products():
     """列出可用产品记忆库 + VLM通用兜底模式"""
     products = load_products()
     from web.family_inspection import inspection_targets
+    from config import DASHSCOPE_API_KEY, DOUBAO_API_KEY, VLM_BACKEND, VLM_PROVIDER
+    key = DASHSCOPE_API_KEY if VLM_PROVIDER == "dashscope" else DOUBAO_API_KEY
+    cloud = VLM_BACKEND == "local" or bool(key.strip() and "PASTE" not in key)
     return JSONResponse({
-        "inspection_targets":inspection_targets(products,RESULTS_DIR),
+        "inspection_targets": inspection_targets(products, RESULTS_DIR),
         "products": [{"key": p["key"], "name": p["name"],
                       "threshold": p["threshold"],
                       "t_high": product_high_threshold(p),
                       "method": p.get("perception_name", "CLIP patch 原始基线")} for p in products],
         "fallback": {"key": "vlm_general",
-                     "name": "通用直检（未建库产品 · AI视觉兜底）"},
+                     "name": "通用直检（未建库产品 · AI视觉兜底）", "ready": cloud},
     })
 
 
@@ -1049,7 +1059,7 @@ async def index(request: Request):
         with open(html_path, encoding="utf-8") as f:
             html = f.read()
         if PUBLIC_REQUEST.get():
-            html = html.replace("</head>", '<script src="/static/public-demo.js?v=20261025" defer></script></head>')
+            html = html.replace("</head>", '<script>window.publicDemo=true;</script><script src="/static/public-demo.js?v=guest-v2" defer></script></head>')
         elif os.environ.get("PUBLIC_DEMO", "0") == "1" and os.environ.get("CLOUD_ALLOW_TRAINING", "0") != "1":
             html = html.replace("</head>", '<script>window.cloudTrainingDisabled=true;</script><script src="/static/cloud-admin.js?v=20261025" defer></script></head>')
         if request.scope.get("demo_authenticated"):
@@ -1059,4 +1069,4 @@ async def index(request: Request):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8000)

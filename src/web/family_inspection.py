@@ -24,20 +24,63 @@ router=APIRouter();_routers={}
 TARGETS={'mvtec_screw':'screw','m2_head':'product_a269405b7b9a'}
 
 
-def inspection_targets(products,results):
-    """User-facing objects, distinct from internal recipe identities."""
-    definitions=[];folder=Path(results)/'product_families/screw';available=False
+def _configured(path):
     try:
-        pointer=read(folder/'operational_router.json');root=Path(results).resolve();directory=(root/pointer['directory']).resolve()
-        if directory.is_relative_to((root/'experiments').resolve()):available=read(directory/'report.json')['operational_routing_ready'] is True
-    except (OSError,ValueError,KeyError):pass
-    for product in products:
-        key=product['key']
-        if key=='product_a269405b7b9a':continue
-        if key=='screw':definitions.append({'key':'screw','name':'螺丝','mode':'family','family_key':'screw','batch_key':'family:screw','ready':available})
-        else:definitions.append({'key':key,'name':{'metal_nut':'螺母','grid':'金属网格'}.get(key,product['name']),
-            'mode':'product','product_key':key,'batch_key':key,'ready':True})
-    return definitions
+        return path.is_file() and path.stat().st_size > 0
+    except OSError:
+        return False
+
+
+def _missing_files(product, root):
+    """Cheap readiness check. Loading and verifying the model stays in get_engine."""
+    missing = []
+    if not product or not product.get("bank"):
+        return ["产品配置"]
+    if not _configured(root / "perception/banks" / product["bank"]):
+        missing.append("正常参考库")
+    if product.get("perception_artifact"):
+        meta = root / "perception/optimized" / product["perception_artifact"]
+        try:
+            info = read(meta)
+            if (info["product"] != product["key"] or
+                    abs(float(info["threshold"]) - float(product["threshold"])) > 1e-10 or
+                    not _configured(meta.parent / info["arrays"])):
+                missing.append("配套判别模型")
+        except (OSError, ValueError, TypeError, KeyError):
+            missing.append("配套判别模型")
+    return missing
+
+
+def inspection_targets(products, results):
+    from config import PERCEPTION_WEIGHTS
+    root = Path(results)
+    weights_ready = _configured(Path(PERCEPTION_WEIGHTS))
+    configs = {p["key"]: p for p in products}
+    targets = []
+    for key, product in configs.items():
+        if key == TARGETS["m2_head"]:
+            continue
+        missing = [] if weights_ready else ["CLIP 权重"]
+        missing.extend(_missing_files(product, root))
+        if key == "screw":
+            target = dict(key=key, name="螺丝", mode="family", family_key=key, batch_key="family:screw")
+            if _missing_files(configs.get(TARGETS["m2_head"]), root):
+                missing.append("M2 头部配置")
+            try:
+                rel = Path(read(root / "product_families/screw/operational_router.json")["directory"])
+                folder = (root / rel).resolve()
+                if (rel.is_absolute() or ".." in rel.parts or
+                        not folder.is_relative_to((root / "experiments").resolve()) or
+                        not all(_configured(folder / f) for f in ("router.json", "router.npz", "protocol.json")) or
+                        read(folder / "report.json")["operational_routing_ready"] is not True):
+                    missing.append("螺丝视图分流")
+            except (OSError, ValueError, KeyError, TypeError):
+                missing.append("螺丝视图分流")
+        else:
+            name = {"metal_nut": "螺母", "grid": "金属网格"}.get(key, product["name"])
+            target = dict(key=key, name=name, mode="product", product_key=key, batch_key=key)
+        targets.append({**target, "ready": not missing, "missing": missing})
+    return targets
 
 
 def batch_recipe(key,product_recipe):

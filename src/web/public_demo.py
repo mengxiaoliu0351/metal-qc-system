@@ -89,22 +89,23 @@ class PublicDemoMiddleware(BaseHTTPMiddleware):
         supplied = request.headers.get("x-inspection-admin", "")
         admin = hmac.compare_digest(supplied, self.admin_token)
         path, method = request.url.path, request.method
+        origin = request.headers.get("origin")
+        if method not in ("GET", "HEAD", "OPTIONS") and origin and origin != str(request.base_url).rstrip("/"):
+            return error(403, "请从本站页面提交请求。")
         if admin:
-            # Legacy anonymous deployments may still opt out of cloud iteration.
             if method == "POST" and path == "/api/iterations" and os.getenv("CLOUD_ALLOW_TRAINING", "0") != "1":
                 return error(403, "云端演示实例暂不运行训练，请在本机完成迭代评估后迁移模型；人工复核和报告仍可使用。")
             return await call_next(request)
 
         report_match = re.fullmatch(r"/api/report/([A-Za-z0-9_-]{1,100})", path)
+        detection = path in ("/api/detect", "/api/product-families/screw/inspection/detect")
+        reference = re.fullmatch(r"/api/product-families/screw/inspection/references/[a-z0-9_]+", path)
         allowed = ((method in ("GET", "HEAD") and (path in ("/", "/healthz", "/api/products") or path.startswith("/static/")))
-                   or (method == "GET" and report_match)
-                   or (method == "POST" and path in ("/api/detect", "/api/chat")))
+                   or (method == "GET" and (report_match or reference))
+                   or (method == "POST" and (detection or path == "/api/chat")))
         if not allowed:
             return error(403, "此功能仅供管理人员使用；公开体验支持检测、AI助手和本人报告下载。")
         if method == "POST":
-            origin = request.headers.get("origin")
-            if origin and origin != str(request.base_url).rstrip("/"):
-                return error(403, "请从本站页面提交请求。")
             try:
                 if int(request.headers.get("content-length", "0")) > MAX_BODY:
                     return error(413, "上传内容过大，请将图片压缩至10MB以内。")
@@ -149,7 +150,7 @@ class PublicDemoMiddleware(BaseHTTPMiddleware):
             finally:
                 if work:
                     self.busy -= 1
-            if path == "/api/detect" and response.status_code == 200:
+            if detection and response.status_code == 200:
                 content = b"".join([part async for part in response.body_iterator])
                 data = json.loads(content)
                 if data.get("ok") and data.get("session_id"):

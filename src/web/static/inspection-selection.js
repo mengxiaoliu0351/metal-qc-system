@@ -3,7 +3,7 @@
 window.InspectionSelection={
   targets(data){
     const targets=[...(data.inspection_targets||[])];
-    if(data.fallback)targets.push({key:data.fallback.key,name:'其他／未建库工件 · AI辅助',mode:'general',product_key:data.fallback.key,ready:true});
+    if(data.fallback)targets.push({key:data.fallback.key,name:'其他／未建库工件 · AI辅助',mode:'general',product_key:data.fallback.key,ready:data.fallback.ready!==false});
     return targets;
   },
   find(targets,key){return targets.find(t=>t.key===key);},

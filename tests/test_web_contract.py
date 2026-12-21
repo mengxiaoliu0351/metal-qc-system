@@ -35,6 +35,34 @@ class WebContractTests(unittest.TestCase):
             self.assertGreater(product["t_high"], product["threshold"])
         self.assertTrue(all(p["method"] for p in products))
 
+    def test_new_checkout_has_a_healthy_service_but_no_local_models(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(server, "RESULTS_DIR", temp), \
+                patch("config.PERCEPTION_WEIGHTS", str(Path(temp) / "absent")), \
+                patch("config.DASHSCOPE_API_KEY", ""):
+            self.assertTrue(self.client.get("/healthz").json()["ok"])
+            data = self.client.get("/api/products").json()
+            self.assertFalse(data["fallback"]["ready"])
+            self.assertTrue(data["inspection_targets"])
+            for target in data["inspection_targets"]:
+                self.assertFalse(target["ready"])
+                self.assertIn("CLIP 权重", target["missing"])
+
+    def test_first_enrollment_does_not_require_an_existing_bank(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(server, "RESULTS_DIR", temp), \
+                patch.object(server, "ROOT", temp), patch.object(server, "_product_catalog", None), \
+                patch.object(server, "get_review_workflow", return_value=Mock()), \
+                patch.object(server, "get_engine", side_effect=AssertionError("no bank yet")), \
+                patch.object(server, "get_encoder") as encoder:
+            import numpy as np
+            Image.new("RGB", (10, 10)).save(Path(temp) / "sample.png")
+            encoder.return_value.extract_batch.return_value = (np.ones((1, 2, 3)), np.ones((1, 3)))
+            catalog = server.get_product_catalog()
+            try:
+                data = catalog.extractor([{"role": "bank", "path": "sample.png"}], Mock())
+                self.assertEqual(data["bank"].shape, (2, 3))
+            finally:
+                catalog.executor.shutdown()
+
     def test_high_threshold_matches_routing_rules(self):
         self.assertEqual(server.product_high_threshold({"threshold": .2, "t_high": .3}), .3)
         self.assertEqual(server.product_high_threshold({"threshold": .2,

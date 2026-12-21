@@ -64,6 +64,7 @@ _legacy_旧论文项目/
 .env
 .env.*
 runtime.env
+demo-login.txt
 *.pem
 *.key
 config_local.py

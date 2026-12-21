@@ -14,7 +14,6 @@ Path('runtime.env').write_text('INSPECTION_ADMIN_TOKEN=' + secrets.token_hex(32)
 PY
 fi
 chmod 600 runtime.env
-python3 deploy/prepare_demo_login.py
 chown -R 10001:10001 results
 docker compose -f deploy/compose.yaml build
 docker compose -f deploy/compose.yaml up -d

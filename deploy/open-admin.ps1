@@ -1,4 +1,5 @@
-param([string]$Server = '8.210.4.196', [switch]$NoBrowser)
+param([string]$Server = $env:METALQC_DOMAIN, [switch]$NoBrowser)
+if (-not $Server) { $Server = 'metalqc.online' }
 $ErrorActionPreference = 'Stop'
 $projectDirectory = Split-Path -Parent $PSScriptRoot
 $accessDirectory = Join-Path $projectDirectory '.preview\aliyun-deploy-20261025\access'

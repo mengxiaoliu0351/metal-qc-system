@@ -80,6 +80,7 @@ $('app').innerHTML = `${window.MetalQCLanding.html}<div id="workspace" hidden>
         </section>
         <aside class="panel intake-options" id="intake-options">
           <div class="choice-heading"><h2>工件类型</h2><button id="other-target" aria-controls="target-menu" aria-expanded="false" hidden>更多类型</button></div>
+          <div id="readiness-note" class="panel-footnote" role="status" hidden></div>
           <div id="type-switch" role="group" aria-label="工件类型"></div>
           <div id="target-menu">${productSelect('product-select')}</div>
           <p id="target-note"></p>
@@ -158,7 +159,8 @@ function showHome(updateHash=true){
   if(returning){const section=location.hash.slice(1);if(section==='capabilities'||section==='workflow')requestAnimationFrame(()=>$(section).scrollIntoView({block:'start'}));else window.scrollTo(0,0);}
 }
 function goPage(key,updateHash=true){
-  if(key==='family'){key='detect';state.preferredTarget=state.targets.length?null:'screw';if(!state.busy&&!state.batchBusy&&state.targets.some(t=>t.key==='screw')&&currentTarget()?.key!=='screw')selectType('screw');history.replaceState(null,'','#detect');}
+  if(window.publicDemo && Object.hasOwn(pages,key) && !['detect','assistant'].includes(key))key='detect';
+  if(key==='family'){key='detect';state.preferredTarget=state.targets.length?null:'screw';if(!state.busy&&!state.batchBusy&&state.targets.some(t=>t.key==='screw'&&t.ready!==false)&&currentTarget()?.key!=='screw')selectType('screw');history.replaceState(null,'','#detect');}
   if(!Object.hasOwn(pages,key)){showHome(updateHash);return;}
   const resumePage=!$('workspace').hidden&&!$('page-assistant').hidden&&key===state.returnTo;
   if(key==='assistant' && ($('page-assistant').hidden||$('workspace').hidden)){
@@ -196,7 +198,7 @@ const demoSamples={
 };
 const demoSampleByKey=Object.fromEntries(Object.entries(demoSamples).flatMap(([product,{items}])=>items.map(([key,label,file])=>[key,{product,label,file}])));
 async function loadExamples(){
-  if(state.loadingExamples||state.examplesLoaded)return;
+  if(window.publicDemo||state.loadingExamples||state.examplesLoaded)return;
   state.loadingExamples=true;
   try{
     const family=await api('/api/product-families/screw/inspection');
@@ -206,7 +208,7 @@ async function loadExamples(){
   finally{state.loadingExamples=false;}
 }
 function selectType(key){
-  if(state.busy||state.batchBusy)return;
+  if(state.busy||state.batchBusy||state.targets.some(t=>t.key===key&&t.ready===false))return;
   if(key===currentTarget()?.key){show('target-menu',false);$('other-target').setAttribute('aria-expanded','false');return;}
   $('product-select').value=key;
   $('product-select').dispatchEvent(new Event('change'));
@@ -217,13 +219,23 @@ function renderSampleLibrary(){
   const standard=state.targets.filter(t=>demoSamples[t.key]);
   $('type-switch').innerHTML=standard.map(t=>`<button data-type="${esc(t.key)}" aria-pressed="${t===target}" ${t.ready===false||state.busy||state.batchBusy?'disabled':''}>${icon(icons[t.key])}${esc(t.name.replace(/^金属/,''))}</button>`).join('');
   show('other-target',standard.length>0&&standard.length<state.targets.length);
-  show('target-menu',!group);
+  show('target-menu',!group&&!!target);
   $('other-target').setAttribute('aria-expanded',String(!group));
   $('scope-id').textContent=group?group.name:target?.name||'';
   $('blueprint').src=group?'/static/landing/'+target.key+'.webp':'/static/parts.svg#other';
   $('target-note').textContent=target?.mode==='family'?'自动匹配视角，无法匹配时交由人工复核。':
     target?.mode==='general'?'图片将发送至云端 AI 直检，不生成本地评分或热图。':
     '本地初检后，仅灰区需要云端 AI 深度分析。';
+  const unavailable=standard.filter(t=>t.ready===false);
+  const notice=$('readiness-note');
+  notice.hidden=!unavailable.length;
+  const weightsMissing=unavailable.some(t=>t.missing?.includes('CLIP 权重'));
+  notice.textContent=window.publicDemo?'部分工件暂未开放，请选择可用类型。':
+    weightsMissing?'尚未安装 CLIP 权重。请按 README 的「首次检测」放置权重并建库。':
+    !target?'暂无可用检测库。请在「研发设置 → 样本与建库」接入工件。':
+    unavailable.map(t=>t.name+'缺少'+(t.missing?.join('、')||'配置')).join('；');
+  $('drop-zone').disabled=!target||state.busy||state.batchBusy;
+  if(!target)$('target-note').textContent=window.publicDemo?'检测资源暂不可用，请联系管理员。':'配置完成后刷新页面，再上传工件图片。';
   show('sample-title',!!group);
   const extras=target?.mode==='family'?state.familyExamples:[];
   document.querySelector('.sample-options').innerHTML=(group?.items||[]).map(([key,label,file])=>
@@ -240,6 +252,8 @@ $('other-target').addEventListener('click',()=>{
 function thresholds(product){return {low:product?.threshold,high:product?.t_high};}
 function updateThresholds(){const target=currentTarget(),general=target?.mode==='general',family=target?.mode==='family';const product=currentProduct();const {low,high}=thresholds(product);$('threshold-info').innerHTML=family?'上传螺丝图片即可检测；不确定或暂不支持的外观会转入人工复核。':general?'通用直检直接请求云端视觉模型，不使用产品记忆库或异常分数。':`${esc(product?.method||'本地感知')}<br>产品独立阈值：<b>t_low ${fmt(low)}</b> <span> / </span> <b>t_high ${fmt(high)}</b> · 灰区请求 VLM`;if(!state.last)$('result-thresholds').innerHTML=family?'待自动匹配检测配置':`t_low ${fmt(low)}<span>t_high ${fmt(high)}</span>`;$('detect-button').disabled=!state.file||state.busy||state.sampleLoading||state.batchBusy||!target||target.ready===false;}
 async function loadProducts(){try{const data=await api('/api/products');state.products=data.products||[];state.targets=window.InspectionSelection.targets(data);const selected=state.preferredTarget||$('product-select').value,batch=$('batch-product-select').value;const options=state.targets.map(t=>`<option value="${esc(t.key)}" ${t.ready===false?'disabled':''}>${esc(t.name)}${t.ready===false?' · 准备中':''}</option>`).join('');$('product-select').innerHTML=options;$('batch-product-select').innerHTML=state.targets.filter(t=>t.mode!=='general').map(t=>`<option value="${esc(t.batch_key)}" ${t.ready===false?'disabled':''}>${esc(t.name)}</option>`).join('');if(state.targets.some(t=>t.key===selected&&t.ready!==false))$('product-select').value=selected;if(Array.from($('batch-product-select').options).some(o=>o.value===batch&&!o.disabled))$('batch-product-select').value=batch;
+  if(!state.targets.some(t=>t.key===$('product-select').value&&t.ready!==false))$('product-select').selectedIndex=-1;
+  if(!Array.from($('batch-product-select').options).some(o=>!o.disabled))$('batch-product-select').selectedIndex=-1;
   if(batch&&batch!==$('batch-product-select').value)clearBatchFiles();
   if(selected&&selected!==$('product-select').value)clearFile();
   state.preferredTarget=null;connection(true);updateThresholds();renderSampleLibrary();window.ReviewUI.setProducts(state.products);if(currentTarget()?.mode==='family')loadExamples();}catch(e){connection(false);show('detect-error');$('detect-error').textContent=$('threshold-info').textContent='无法加载检测对象，请确认服务后刷新页面。';toast(e.message);}}
@@ -287,6 +301,7 @@ function markSample(key,example){
 }
 function chooseFile(file,key=null,example=null){
   if(state.busy||state.batchBusy)return;
+  if(!currentTarget()||currentTarget().ready===false){toast('请先选择可用的检测类型。');return;}
   if(!validFile(file)){toast('请选择不超过 10 MB 的 PNG、JPG、WebP 或 BMP 图片。');return;}
   ++sampleRequest;state.sampleLoading=false;
   if(state.fileUrl)URL.revokeObjectURL(state.fileUrl);
@@ -326,6 +341,7 @@ function busyInputs(busy){
   show('batch-in-flight',state.batchBusy);
   for(const id of ['product-select','batch-product-select','clear-file','drop-zone','batch-drop','batch-button','replace-file','batch-clear'])$(id).disabled=locked;
   document.querySelectorAll('.specimen,[data-type]').forEach(b=>b.disabled=locked||state.targets.some(t=>t.key===b.dataset.type&&t.ready===false));
+  $('drop-zone').disabled=locked||!currentTarget();
   $('detect-button').disabled=locked||state.sampleLoading||!state.file||!currentTarget()||currentTarget().ready===false;
   $('batch-button').disabled=locked||!state.batchFiles.length||!$('batch-product-select').value;
 }
@@ -494,7 +510,7 @@ function appendMessage(role,text,loading=false){
   return content;
 }
 function updateChatContext(){show('chat-context',Boolean(state.context));$('chat-context').innerHTML=state.context?`<img src="${imageSrc(state.context.image_b64)}" alt="附带热力图"><span>已附带当前检测热力图与分析结果</span><button id="remove-context" aria-label="移除附图">×</button>`:'';}
-async function sendChat(question){const q=(question??$('chat-input').value).trim();if(!q||state.chatBusy)return;state.chatBusy=true;$('chat-input').value='';$('chat-send').disabled=true;$('clear-chat').disabled=true;$('explain-button').disabled=true;appendMessage('user',q);const content=appendMessage('assistant','',true);const messages=[...state.chat,{role:'user',content:q}];const context=state.context,thread=state.chat;try{const data=await api('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,...(context||{})})});const answer=data.answer||'未返回回答，请稍后重试。';content.textContent=answer;thread.push({role:'user',content:q},{role:'assistant',content:answer});}catch(e){content.textContent=`请求未完成：${e.message}。请重新发送问题。`;}finally{state.chatBusy=false;$('chat-send').disabled=false;$('clear-chat').disabled=false;$('explain-button').disabled=false;$('chat-messages').scrollTop=$('chat-messages').scrollHeight;}}
+async function sendChat(question){const q=(question??$('chat-input').value).trim();if(!q||state.chatBusy)return;state.chatBusy=true;$('chat-input').value='';$('chat-send').disabled=true;$('clear-chat').disabled=true;$('explain-button').disabled=true;appendMessage('user',q);const content=appendMessage('assistant','',true);const messages=[...state.chat,{role:'user',content:q}];const context=state.context,thread=state.chat;try{const data=await api('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:window.publicDemo?messages.slice(-7):messages,...(context||{})})});const answer=data.answer||'未返回回答，请稍后重试。';content.textContent=answer;thread.push({role:'user',content:q},{role:'assistant',content:answer});}catch(e){content.textContent=`请求未完成：${e.message}。请重新发送问题。`;}finally{state.chatBusy=false;$('chat-send').disabled=false;$('clear-chat').disabled=false;$('explain-button').disabled=false;$('chat-messages').scrollTop=$('chat-messages').scrollHeight;}}
 $('chat-form').addEventListener('submit',e=>{e.preventDefault();sendChat();});$('chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat();}});$('chat-messages').addEventListener('click',e=>{const b=e.target.closest('[data-prompt]');if(b)sendChat(b.dataset.prompt);});$('clear-chat').addEventListener('click',()=>{if(!state.chatBusy)resetChat();});$('chat-context').addEventListener('click',e=>{if(e.target.closest('#remove-context')){state.context=null;updateChatContext();}});
 $('assistant-back').addEventListener('click',()=>goPage(state.returnTo||'detect'));
 function reflectReview(session,verdict){
@@ -507,4 +523,4 @@ function reflectReview(session,verdict){
 }
 $('explain-button').addEventListener('click',()=>{if(!state.last?.heatmap||state.chatBusy)return;const r=state.last,c=r.cognition||{};if(state.chatFor!==r){resetChat();state.chatFor=r;}state.context={image_b64:r.heatmap,det_ctx:`产品：${r.product||''}；异常分数：${fmt(r.score)}；路由：${routeInfo(r.route).label}；建议：${c.conclusion||''}；描述：${c.defect_desc||''}`};updateChatContext();goPage('assistant');$('chat-input').value='请结合当前工件图像，解释异常位置与判断依据。';$('chat-input').focus();});
 
-phase('empty');window.ReviewUI.init();window.ProductUI.init();$('main').appendChild(document.querySelector('.workspace-footer'));window.BatchUI.init();chatWelcome();loadInspectionPolicy();goPage(location.hash.slice(1)||'home',false);loadProducts();
+phase('empty');window.ReviewUI.init();window.ProductUI.init();$('main').appendChild(document.querySelector('.workspace-footer'));window.BatchUI.init();chatWelcome();if(!window.publicDemo)loadInspectionPolicy();goPage(location.hash.slice(1)||'home',false);loadProducts();

@@ -67,7 +67,7 @@ class DemoLoginTests(unittest.TestCase):
             self.assertEqual(self.client.post('/login', data={'username': 'demo', 'password': 'wrong'}).status_code, 401)
         self.assertEqual(self.login().status_code, 429)
 
-    def test_password_free_workspace_opens_complete_system_without_cookie(self):
+    def test_password_free_workspace_does_not_grant_admin(self):
         app = FastAPI()
         app.add_middleware(PublicDemoMiddleware, admin_token=self.token, results_dir=self.temp.name)
         app.add_middleware(DemoLoginMiddleware, admin_token=self.token, username='', salt='', digest='', password_required=False)
@@ -78,11 +78,10 @@ class DemoLoginTests(unittest.TestCase):
         @app.post('/api/iterations')
         async def train(): return {'started': True}
         with TestClient(app, base_url='https://testserver', follow_redirects=False) as client:
-            self.assertFalse(client.get('/').json()['public'])
-            self.assertEqual(client.get('/api/review/queue').status_code, 200)
-            self.assertEqual(client.get('/login').headers['location'], '/')
+            self.assertTrue(client.get('/').json()['public'])
+            self.assertEqual(client.get('/api/review/queue').status_code, 403)
             with patch.dict('os.environ', {'CLOUD_ALLOW_TRAINING': '1'}):
-                self.assertEqual(client.post('/api/iterations').status_code, 200)
+                self.assertEqual(client.post('/api/iterations').status_code, 403)
             self.assertEqual(client.post('/api/iterations', headers={'origin': 'https://other.example'}).status_code, 403)
             self.assertNotIn(COOKIE, client.cookies)
 

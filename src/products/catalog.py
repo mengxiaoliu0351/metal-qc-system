@@ -49,6 +49,11 @@ class ProductCatalog:
         return self.detail(key)
 
     def detail(self, key):
+        # Serialize status reads with atomic replacements on Windows.
+        with self.lock:
+            return self._detail(key)
+
+    def _detail(self, key):
         product = read(self.folder(key) / "product.json")
         result = {k: v for k, v in product.items() if k != "samples"}
         counts = Counter((s["role"], s["label"]) for s in product["samples"])

@@ -24,9 +24,12 @@ def sha(path):
 
 def safe_target(destination,name):
     path=PureWindowsPath(name)
-    if path.is_absolute() or path.drive or '..' in path.parts:raise ValueError('Unsafe archive path')
-    target=(destination/Path(*path.parts)).resolve()
-    if not target.is_relative_to(destination.resolve()):raise ValueError('Archive path escapes dataset directory')
+    # Windows rooted paths can have an anchor without being fully qualified.
+    if path.anchor or '..' in path.parts:
+        raise ValueError('Unsafe archive path')
+    target = (destination / Path(*path.parts)).resolve()
+    if not target.is_relative_to(destination.resolve()):
+        raise ValueError('Archive path escapes dataset directory')
     return target
 
 
